@@ -6,12 +6,18 @@ from aiogram import Bot
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from os import getenv
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
+from aiogram.client.session.aiohttp import AiohttpSession
 
 async def async_main() -> None:
     token = getenv("BOT_TOKEN")
     if token is None:
         raise ValueError("no token in BOT_TOKEN env")
-    tg_bot = Bot(token)
+    proxy = getenv("PROXY_ADDR")
+    if proxy is not None:
+        session = AiohttpSession(proxy=proxy)
+        tg_bot = Bot(token, session)
+    else:
+        tg_bot = Bot(token)
 
     engine = create_async_engine("sqlite+aiosqlite:///my.db")
     async with engine.begin() as con:
